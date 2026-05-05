@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>🎬 Prompt Studio | Builder de Prompts IA</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at 10% 20%, #0a0a0f, #030303);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #f0f0f0;
+      padding: 2rem 1.5rem;
+      min-height: 100vh;
+    }
+
+    /* container principal */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: rgba(15, 15, 25, 0.65);
+      backdrop-filter: blur(2px);
+      border-radius: 2rem;
+      padding: 2rem 2rem 2.2rem;
+      box-shadow: 0 25px 45px -12px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* cabeçalho */
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+    .header h1 {
+      font-size: 2.6rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #e0ffb0, #00ffcc);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header h1::before {
+      content: "✨";
+      font-size: 2.2rem;
+      background: none;
+      -webkit-background-clip: unset;
+      color: #d9ffb0;
+    }
+    .header p {
+      color: #b0b8d0;
+      margin-top: 0.7rem;
+      font-size: 0.95rem;
+      border-top: 1px dashed #2c2f3e;
+      display: inline-block;
+      padding-top: 0.5rem;
+    }
+
+    /* grid de controles */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 2rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .input-group label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #a5b4fc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .input-group label i {
+      font-style: normal;
+      font-size: 1rem;
+    }
+    select, input {
+      background: #11131f;
+      border: 1px solid #2c2f3e;
+      padding: 10px 14px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      color: #f0f3ff;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    input::placeholder {
+      color: #5a6080;
+      font-weight: 400;
+    }
+    select:hover, input:hover {
+      border-color: #4c6ef5;
+      background: #161a2a;
+    }
+    select:focus, input:focus {
+      outline: none;
+      border-color: #00ffaa;
+      box-shadow: 0 0 0 2px rgba(0,255,170,0.2);
+      background: #0e1120;
+    }
+
+    /* linha especial para tema + referência */
+    .double-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+      margin-bottom: 1.8rem;
+    }
+    @media (max-width: 680px) {
+      .double-row {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .controls-grid {
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      }
+      .container {
+        padding: 1.5rem;
+      }
+      .header h1 {
+        font-size: 1.9rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+
+    /* área de botões */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin: 2rem 0 1.5rem;
+    }
+    button {
+      background: #1e212e;
+      border: none;
+      padding: 12px 28px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #eef2ff;
+      backdrop-filter: blur(4px);
+      border: 0.5px solid rgba(255,255,240,0.1);
+    }
+    button:hover {
+      transform: translateY(-2px);
+    }
+    #gerarBtn {
+      background: linear-gradient(105deg, #00cc99, #0099ff);
+      color: white;
+      box-shadow: 0 8px 18px rgba(0,200,150,0.2);
+      border: none;
+    }
+    #gerarBtn:hover {
+      background: linear-gradient(105deg, #00e6b3, #00aaff);
+      box-shadow: 0 12px 22px rgba(0,200,150,0.35);
+    }
+    #copiarBtn {
+      background: #2a2f3f;
+      border: 1px solid #4a5070;
+    }
+    #variarBtn {
+      background: #2a1f3a;
+      border: 1px solid #9466cc;
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+
+    /* card resultado */
+    .result-card {
+      background: #0b0d16;
+      border-radius: 28px;
+      padding: 1.2rem 1.5rem;
+      margin-top: 0.8rem;
+      border: 1px solid #2c2e42;
+      box-shadow: 0 10px 20px -5px rgba(0,0,0,0.5);
+      transition: all 0.2s;
+    }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin-bottom: 0.8rem;
+      border-bottom: 1px dashed #282c3c;
+      padding-bottom: 0.5rem;
+    }
+    .result-header span {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #6cffb0;
+      background: #162018;
+      padding: 4px 12px;
+      border-radius: 60px;
+      letter-spacing: 0.3px;
+    }
+    #resultado {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #f2f2fc;
+      word-break: break-word;
+      white-space: pre-wrap;
+      background: #01010a;
+      padding: 1rem;
+      border-radius: 1.2rem;
+      border-left: 4px solid #00ffaa;
+    }
+    .badge-platform {
+      display: inline-block;
+      font-size: 0.7rem;
+      background: #00aa8030;
+      padding: 2px 8px;
+      border-radius: 50px;
+    }
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      margin-top: 2rem;
+      color: #6c6f8c;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>🎬 Prompt Studio</h1>
+    <p>Construtor inteligente para Midjourney · Sora · DALL·E</p>
+  </div>
+
+  <!-- Tema + Referência: destaque -->
+  <div class="double-row">
+    <div class="input-group">
+      <label>🎯 Tema central <i>(obrigatório)</i></label>
+      <input type="text" id="tema" placeholder="Ex: guerreiro com capa neon na chuva, freira em missão cyberpunk, bailarina flutuante">
+    </div>
+    <div class="input-group">
+      <label>✨ Referência criativa <i>(opcional)</i></label>
+      <input type="text" id="referencia" placeholder="Blade Runner 2049, Studio Ghibli, Mad Max, foto de Cartier-Bresson...">
+    </div>
+  </div>
+
+  <!-- Grid de parâmetros (organizado) -->
+  <div class="controls-grid">
+    <div class="input-group"><label>🌐 Idioma prompt</label><select id="idioma"><option value="pt">Português (BR)</option><option value="en">English (US)</option></select></div>
+    <div class="input-group"><label>🤖 Plataforma</label><select id="plataforma"><option>Midjourney</option><option>Sora</option><option>DALL·E</option></select></div>
+    <div class="input-group"><label>🎨 Estilo visual</label><select id="estilo"><option>cinematic</option><option>realistic</option><option>hyperrealistic</option><option>anime</option><option>dark</option><option>fantasy</option><option>cyberpunk</option><option>documentary</option><option>vlog</option><option>horror</option><option>epic</option></select></div>
+    <div class="input-group"><label>🎥 Ângulo</label><select id="angulo"><option>eye level</option><option>low angle</option><option>high angle</option><option>top view</option><option>dutch angle</option><option>over the shoulder</option><option>first person view</option><option>isometric</option></select></div>
+    <div class="input-group"><label>🌀 Movimento</label><select id="movimento"><option>static shot</option><option>tracking shot</option><option>handheld</option><option>drone shot</option><option>pan shot</option><option>tilt shot</option><option>dolly zoom</option><option>slow motion</option></select></div>
+    <div class="input-group"><label>🔎 Lente / Distância</label><select id="lente"><option>24mm</option><option>35mm</option><option>50mm</option><option>85mm</option><option>telephoto</option><option>wide angle</option></select></div>
+    <div class="input-group"><label>💡 Iluminação</label><select id="luz"><option>soft light</option><option>dark</option><option>neon</option><option>golden hour</option><option>studio lighting</option><option>volumetric light</option></select></div>
+    <div class="input-group"><label>🎭 Atmosfera / Emoção</label><select id="emocao"><option>dramatic</option><option>peaceful</option><option>intense</option><option>emotional</option><option>epic</option><option>tense</option></select></div>
+    <div class="input-group"><label>📐 Proporção (Midjourney/DALL·E)</label><select id="aspecto"><option>--ar 1:1</option><option>--ar 16:9</option><option>--ar 9:16</option><option>--ar 4:5</option></select></div>
+  </div>
+
+  <!-- Botões principais -->
+  <div class="actions">
+    <button id="gerarBtn">✨ Gerar Prompt</button>
+    <button id="copiarBtn">📋 Copiar</button>
+    <button id="variarBtn">🎲 Variação + Criatividade</button>
+  </div>
+
+  <!-- Área de resultado elegante -->
+  <div class="result-card">
+    <div class="result-header">
+      <span>📄 PROMPT GERADO</span>
+      <span class="badge-platform" id="platformBadge">pronto para usar</span>
+    </div>
+    <div id="resultado">Clique em "Gerar Prompt" para criar seu texto profissional</div>
+  </div>
+  <footer>⚡ Formatado para cada plataforma • Variação adiciona detalhes premium (4K, iluminação cinematográfica e muito mais)</footer>
+</div>
+
+<script>
+  // DOM elements
+  const temaInput = document.getElementById('tema');
+  const idiomaSelect = document.getElementById('idioma');
+  const plataformaSelect = document.getElementById('plataforma');
+  const estiloSelect = document.getElementById('estilo');
+  const anguloSelect = document.getElementById('angulo');
+  const movimentoSelect = document.getElementById('movimento');
+  const lenteSelect = document.getElementById('lente');
+  const luzSelect = document.getElementById('luz');
+  const emocaoSelect = document.getElementById('emocao');
+  const aspectoSelect = document.getElementById('aspecto');
+  const referenciaInput = document.getElementById('referencia');
+  const resultadoDiv = document.getElementById('resultado');
+  const platformBadge = document.getElementById('platformBadge');
+
+  // Helper: limpeza extra — evita vírgulas redundantes no futuro
+  function formatPrompt(raw) {
+    // remove vírgulas duplicadas, pontos antes de vírgula, espaços demais
+    return raw.replace(/\s*,\s*,\s*/g, ', ').replace(/,\s*$/, '').replace(/\s+/g, ' ').trim();
+  }
+
+  // função principal de geração
+  function gerarPrompt() {
+    let tema = temaInput.value.trim();
+    if (tema === "") {
+      resultadoDiv.innerText = "⚠️ Por favor, preencha o TEMA para gerar um prompt incrível.";
+      platformBadge.innerText = "⚠️ inválido";
+      return;
+    }
+
+    let idioma = idiomaSelect.value;
+    let plataforma = plataformaSelect.value;
+    let estilo = estiloSelect.value;
+    let angulo = anguloSelect.value;
+    let movimento = movimentoSelect.value;
+    let lente = lenteSelect.value;
+    let luz = luzSelect.value;
+    let emocao = emocaoSelect.value;
+    let aspecto = aspectoSelect.value;
+    let referencia = referenciaInput.value.trim();
+
+    // Construção base com mapeamento bilíngue e natural
+    let promptBase = "";
+
+    if (idioma === "pt") {
+      promptBase = `${tema}, estilo ${estilo}, ângulo ${angulo}, movimento ${movimento}, lente ${lente}, iluminação ${luz}, clima ${emocao}`;
+    } else {
+      promptBase = `${tema}, ${estilo} style, ${angulo}, ${movimento}, ${lente} lens, ${luz}, ${emocao} mood`;
+    }
+
+    // Adiciona referência se existir
+    if (referencia !== "") {
+      if (idioma === "pt") {
+        promptBase += `, referência visual inspirada em ${referencia}`;
+      } else {
+        promptBase += `, visual reference inspired by ${referencia}`;
+      }
+    }
+
+    // Ajustes específicos por plataforma com melhorias sintáticas
+    if (plataforma === "Midjourney") {
+      // sufixo com aspect ratio e versão, sem quebrar a coerência
+      promptBase += ` ${aspecto} --v 6`;
+      if (idioma === "pt") promptBase += ` --style raw`; // toque extra
+      else promptBase += ` --style raw`;
+    }
+    else if (plataforma === "Sora") {
+      if (idioma === "pt") {
+        promptBase += `, vídeo cinematográfico fluido, 4K, movimento natural e fotorrealista`;
+      } else {
+        promptBase += `, cinematic video, smooth motion, high detail, 4K, natural movement`;
+      }
+    }
+    else if (plataforma === "DALL·E") {
+      if (idioma === "pt") {
+        promptBase += `, imagem detalhada, alta resolução, composição profissional`;
+      } else {
+        promptBase += `, high resolution, detailed image, professional composition`;
+      }
+      // DALL-E também pode usar dicas de proporção textual
+      let ratioText = "";
+      if (aspectoSelect.value === "--ar 1:1") ratioText = "square format";
+      else if (aspectoSelect.value === "--ar 16:9") ratioText = "widescreen 16:9";
+      else if (aspectoSelect.value === "--ar 9:16") ratioText = "vertical 9:16";
+      else if (aspectoSelect.value === "--ar 4:5") ratioText = "portrait 4:5";
+      if (ratioText && idioma === "en") promptBase += `, ${ratioText}`;
+      if (ratioText && idioma === "pt") promptBase += `, formato ${ratioText.replace("format","").replace("widescreen","16:9").replace("vertical","9:16").replace("portrait","4:5")}`;
+    }
+
+    // limpeza final: remover vírgulas fantasmas e espaços malucos
+    promptBase = formatPrompt(promptBase);
+    
+    // atualiza badge plataforma
+    platformBadge.innerText = `🎬 ${plataforma}`;
+    resultadoDiv.innerText = promptBase;
+    return promptBase;
+  }
+
+  // função copiar com feedback estiloso (alert nativo, mas melhorado)
+  async function copiarPrompt() {
+    const texto = resultadoDiv.innerText;
+    if (!texto || texto === "Clique em \"Gerar Prompt\" para criar seu texto profissional" || texto.includes("preencha o TEMA")) {
+      alert("❌ Nenhum prompt válido para copiar. Gere um prompt primeiro.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(texto);
+      // feedback visual temporário no botão
+      const copyBtn = document.getElementById("copiarBtn");
+      const originalText = copyBtn.innerHTML;
+      copyBtn.innerHTML = "✅ Copiado!";
+      setTimeout(() => { copyBtn.innerHTML = originalText; }, 1500);
+    } catch (err) {
+      alert("⚠️ Não foi possível copiar, mas você pode selecionar manualmente.");
+    }
+  }
+
+  // variação inteligente: adiciona termos sofisticados e mantém contexto da plataforma + idioma
+  function variarPrompt() {
+    let promptAtual = resultadoDiv.innerText;
+    if (!promptAtual || promptAtual === "Clique em \"Gerar Prompt\" para criar seu texto profissional" || promptAtual.includes("preencha o TEMA")) {
+      // Se não há prompt, tenta gerar um primeiro
+      gerarPrompt();
+      promptAtual = resultadoDiv.innerText;
+      if (promptAtual.includes("preencha o TEMA")) return;
+    }
+
+    const idioma = idiomaSelect.value;
+    const plataforma = plataformaSelect.value;
+    
+    // Pacotes de variação premium (mix de elementos cinematográficos, textura, atmosfera)
+    let variacoesPT = [
+      "ultra realista, textura orgânica, 8K",
+      "profundidade de campo rasante, iluminação cinematográfica dramática",
+      "granulação de filme 35mm, sombras profundas, alto contraste",
+      "luz volumétrica com partículas flutuantes, atmosfera mística",
+      "reflexos especulares, cores dessaturadas propositais, mood melancólico",
+      "profundidade extrema, foco seletivo, bokeh cremoso",
+      "efeito anamórfico, flare de lente, bordas suaves"
+    ];
+    
+    let variacoesEN = [
+      "ultra realistic, organic texture, 8K",
+      "shallow depth of field, cinematic dramatic lighting",
+      "35mm film grain, deep shadows, high contrast",
+      "volumetric light with floating particles, mystical atmosphere",
+      "specular highlights, desaturated color grading, melancholic mood",
+      "extreme depth, selective focus, creamy bokeh",
+      "anamorphic look, lens flare, soft edges"
+    ];
+
+    let extrasList = idioma === "pt" ? variacoesPT : variacoesEN;
+    let extraSelecionado = extrasList[Math.floor(Math.random() * extrasList.length)];
+    
+    // Evita duplicação de palavra-chave repetitiva: se já tiver "ultra realista" não força igual
+    let novoPrompt = promptAtual;
+    // Evita append redundante em prompts muito longos, mas adiciona com vírgula inteligente
+    if (!novoPrompt.toLowerCase().includes(extraSelecionado.toLowerCase().substring(0, 20))) {
+      novoPrompt = novoPrompt + ", " + extraSelecionado;
+    } else {
+      // se já existe algo similar, pega outra variação ligeiramente diferente
+      let secondExtra = idioma === "pt" ? "composição dinâmica, storytelling visual" : "dynamic composition, visual storytelling";
+      novoPrompt = novoPrompt + ", " + secondExtra;
+    }
+
+    // Para plataformas específicas mantemos compatibilidade sem quebrar parâmetros midjourney
+    if (plataforma === "Midjourney" && !novoPrompt.includes("--v")) {
+      // caso muito raro, mas mantém integridade
+      let aspecto = aspectoSelect.value;
+      novoPrompt += ` ${aspecto} --v 6`;
+    }
+    
+    // Ajusta espaços e vírgulas
+    novoPrompt = formatPrompt(novoPrompt);
+    resultadoDiv.innerText = novoPrompt;
+    platformBadge.innerText = `🎲 variação + ${plataforma}`;
+    // feedback momentâneo no botão variar
+    const varBtn = document.getElementById("variarBtn");
+    const oldText = varBtn.innerHTML;
+    varBtn.innerHTML = "🌀 Variação aplicada!";
+    setTimeout(() => { varBtn.innerHTML = oldText; }, 900);
+  }
+
+  // Event listeners com melhorias de UX (enter no tema também pode gerar)
+  temaInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") gerarPrompt();
+  });
+  referenciaInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") gerarPrompt();
+  });
+  
+  document.getElementById("gerarBtn").addEventListener("click", gerarPrompt);
+  document.getElementById("copiarBtn").addEventListener("click", copiarPrompt);
+  document.getElementById("variarBtn").addEventListener("click", variarPrompt);
+  
+  // Ao trocar plataforma, se já houver um prompt gerado, sugerimos atualizar (opcional)
+  plataformaSelect.addEventListener("change", () => {
+    if (resultadoDiv.innerText && !resultadoDiv.innerText.includes("Clique em") && !resultadoDiv.innerText.includes("preencha")) {
+      // regenera automaticamente respeitando a nova plataforma
+      gerarPrompt();
+    }
+  });
+  
+  // Inicialização amigável: pré-carrega um exemplo sutil para demonstrar
+  window.addEventListener("load", () => {
+    // Exemplo não intrusivo, apenas demonstra se tema vazio
+    if (temaInput.value.trim() === "") {
+      temaInput.placeholder = "Ex: monge robô em templo futurista, luz neon azul";
+    }
+    resultadoDiv.innerText = "✨ Escolha seu tema e clique em Gerar Prompt ✨";
+    platformBadge.innerText = "pronto para criar";
+  });
+</script>
+</body>
+</html>
